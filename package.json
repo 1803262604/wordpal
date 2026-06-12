@@ -1,0 +1,42 @@
+{
+  "name": "wordpal",
+  "version": "1.0.0",
+  "description": "A polished mobile vocabulary learning portfolio app built with Capacitor and Remotion.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "serve": "node scripts/serve.mjs",
+    "serve:4175": "node scripts/serve.mjs --port=4175",
+    "promo:studio": "remotion studio remotion/src/index.ts --chrome-mode=chrome-for-testing --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"",
+    "promo:still": "node scripts/render-promo-stills.mjs",
+    "promo:render": "remotion render remotion/src/index.ts WordPalCyberPromo promo/export/wordpal-cyber-promo.mp4 --pixel-format=yuv420p --crf=20 --chrome-mode=chrome-for-testing --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:build": "node scripts/build-android.mjs",
+    "android:open": "cap open android",
+    "emulator:start": "node scripts/emulator.mjs start",
+    "emulator:install": "node scripts/emulator.mjs install",
+    "emulator:screenshot": "node scripts/emulator.mjs screenshot",
+    "emulator:volume": "node scripts/emulator.mjs volume"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.4.0",
+    "@capacitor/cli": "8.4.0",
+    "@capacitor/core": "8.4.0",
+    "@react-three/fiber": "^9.6.1",
+    "@remotion/media": "^4.0.475",
+    "@remotion/three": "^4.0.475",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "remotion": "^4.0.475",
+    "three": "^0.184.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.475"
+  }
+}

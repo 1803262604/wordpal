@@ -1,0 +1,41 @@
+node_modules/
+.gradle-dist/
+.gradle/
+.npm-cache/
+.tmp-android-sdk/
+.tmp-tools/
+
+# Local server logs
+.server-*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Android build outputs
+android/.gradle/
+android/local.properties
+android/**/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/androidTest/java/com/getcapacitor/myapp/
+android/app/src/test/java/com/getcapacitor/myapp/
+
+# Local review artifacts
+dev-logs/
+
+# Render caches and temporary exports
+promo/export/frames/
+promo/export/*.wav
+
+# IDE/system files
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Agent-local instructions
+AGENT.md
+AGENTS.md
+CLAUDE.md

@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WordPal Product Animation</title>
+  <style>
+    :root {
+      --primary: #7fd1ae;
+      --primary-dark: #4fb58e;
+      --primary-deep: #1c7a62;
+      --mint-soft: #eaf8f2;
+      --cream: #f8f5ef;
+      --paper: #fffdf8;
+      --ink: #19182d;
+      --muted: #738092;
+      --line: #e6e8ed;
+      --warning: #e0c783;
+      --rose: #dca9a4;
+      --blue: #85a7d2;
+      --film-duration: 20s;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-soft: cubic-bezier(0.42, 0, 0.18, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      color: var(--ink);
+      font-family: "SF Pro Display", "Noto Sans SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(90deg, rgba(25, 24, 45, 0.035) 1px, transparent 1px) 0 0 / 88px 88px,
+        linear-gradient(180deg, rgba(25, 24, 45, 0.035) 1px, transparent 1px) 0 0 / 88px 88px,
+        #e9edf2;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .film {
+      position: relative;
+      width: min(100vw, calc(100vh * 9 / 16));
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      border-radius: 30px;
+      isolation: isolate;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(248, 245, 239, 0.78)),
+        radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.95), transparent 62%),
+        var(--cream);
+      box-shadow:
+        0 34px 80px rgba(62, 69, 82, 0.23),
+        0 2px 0 rgba(255, 255, 255, 0.88) inset;
+    }
+
+    .film::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      opacity: 0.32;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 44px, rgba(127, 209, 174, 0.14) 44px 45px),
+        repeating-linear-gradient(180deg, transparent 0 44px, rgba(26, 26, 46, 0.05) 44px 45px);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+    }
+
+    .film::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%, transparent 82%, rgba(26, 26, 46, 0.04)),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px);
+      mix-blend-mode: soft-light;
+    }
+
+    .ambient {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient::before {
+      content: "";
+      position: absolute;
+      left: -20%;
+      top: 22%;
+      width: 140%;
+      height: 22%;
+      opacity: 0;
+      background: linear-gradient(90deg, transparent, rgba(127, 209, 174, 0.16), rgba(133, 167, 210, 0.12), transparent);
+      filter: blur(18px);
+      transform: rotate(-16deg) translateX(-12%);
+      animation: ambientSweep var(--film-duration) linear infinite;
+    }
+
+    .ambient-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      opacity: 0;
+      background: rgba(79, 181, 142, 0.44);
+      box-shadow: 0 0 0 7px rgba(127, 209, 174, 0.08);
+      animation: ambientDot var(--film-duration) linear infinite;
+    }
+
+    .ambient-dot:nth-child(1) {
+      left: 23%;
+      top: 18%;
+      animation-delay: 0s;
+    }
+
+    .ambient-dot:nth-child(2) {
+      right: 18%;
+      top: 27%;
+      background: rgba(133, 167, 210, 0.46);
+      box-shadow: 0 0 0 7px rgba(133, 167, 210, 0.08);
+      animation-delay: 0.6s;
+    }
+
+    .ambient-dot:nth-child(3) {
+      left: 15%;
+      bottom: 28%;
+      background: rgba(224, 199, 131, 0.45);
+      box-shadow: 0 0 0 7px rgba(224, 199, 131, 0.08);
+      animation-delay: 1.1s;
+    }
+
+    .brand-corner {
+      position: absolute;
+      top: 44px;
+      left: 40px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      animation: cornerBrand var(--film-duration) linear infinite;
+    }
+
+    .brand-mark,
+    .hero-mark {
+      display: grid;
+      place-items: center;
+      color: #0c6d57;
+      font-weight: 900;
+      background: linear-gradient(160deg, #b8eedc, #81d7b6);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 28px rgba(79, 181, 142, 0.22);
+    }
+
+    .brand-mark svg,
+    .hero-mark svg {
+      width: 58%;
+      height: 58%;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 14px;
+      font-size: 17px;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .hero-intro {
+      position: absolute;
+      inset: 0;
+      z-index: 11;
+      display: grid;
+      place-items: center;
+      padding: 34px;
+      text-align: center;
+      animation: introExit var(--film-duration) linear infinite;
+    }
+
+    .hero-stack {
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+      transform-origin: center;
+      animation: heroStack var(--film-duration) linear infinite;
+      transform: translateY(-4vh);
+    }
+
+    .hero-mark {
+      width: 96px;
+      height: 96px;
+      border-radius: 34px;
+      font-size: 48px;
+      transform: rotate(-4deg);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 47px;
+      font-weight: 900;
+      letter-spacing: 0;
+      line-height: 0.95;
+    }
+
+    .hero-subtitle {
+      max-width: 300px;
+      margin: 0;
+      color: #627084;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .phone {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 6;
+      width: 57%;
+      max-width: 620px;
+      aspect-ratio: 390 / 844;
+      border-radius: 36px;
+      padding: 10px;
+      background: linear-gradient(145deg, #292f39, #10141b 60%, #39414d);
+      box-shadow:
+        0 38px 82px rgba(44, 50, 59, 0.32),
+        0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+      transform: translate(-50%, -42%) scale(0.78);
+      opacity: 0;
+      animation: phoneMotion var(--film-duration) linear infinite;
+    }
+
+    .kinetic-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .float-card,
+    .float-word,
+    .float-metric,
+    .float-badge {
+      position: absolute;
+      opacity: 0;
+      filter: drop-shadow(0 18px 26px rgba(62, 69, 82, 0.14));
+      animation-duration: var(--film-duration);
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    .float-trail {
+      position: absolute;
+      left: 50%;
+      top: 49%;
+      width: 88%;
+      height: 360px;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      animation: floatTrail var(--film-duration) linear infinite;
+    }
+
+    .float-trail svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .float-trail path {
+      fill: none;
+      stroke: rgba(79, 181, 142, 0.25);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 5 12;
+      animation: dashFlow 2.2s linear infinite;
+    }
+
+    .float-trail path:nth-child(2) {
+      stroke: rgba(133, 167, 210, 0.2);
+      stroke-dasharray: 3 14;
+      animation-duration: 3s;
+    }
+
+    .float-card {
+      display: grid;
+      width: 160px;
+      min-height: 92px;
+      align-content: center;
+      gap: 8px;
+      padding: 16px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(18px);
+    }
+
+    .float-card strong {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      line-height: 1;
+    }
+
+    .float-card span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .float-word {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      border-radius: 999px;
+      color: #176f59;
+      font-size: 13px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+    }
+
+    .float-metric {
+      display: grid;
+      width: 118px;
+      height: 118px;
+      place-items: center;
+      border-radius: 34px;
+      color: var(--ink);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(234, 248, 242, 0.88));
+      backdrop-filter: blur(16px);
+    }
+
+    .float-metric strong {
+      display: block;
+      color: var(--primary-dark);
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .float-metric span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .float-badge {
+      display: grid;
+      width: 86px;
+      height: 86px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--primary-deep);
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.96) 0 38%, rgba(180, 237, 217, 0.92) 39% 67%, rgba(255, 255, 255, 0.9) 68%);
+      backdrop-filter: blur(16px);
+    }
+
+    .float-badge svg {
+      width: 34px;
+      height: 34px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .float-quote {
+      left: 6%;
+      top: 23%;
+      animation-name: floatQuote;
+    }
+
+    .float-retain {
+      right: 7%;
+      top: 30%;
+      animation-name: floatRetain;
+    }
+
+    .float-late {
+      left: 14%;
+      top: 56%;
+      animation-name: floatLate;
+    }
+
+    .float-review {
+      right: 8%;
+      top: 57%;
+      color: #9a6625;
+      animation-name: floatReview;
+    }
+
+    .float-progress {
+      left: 7%;
+      top: 36%;
+      animation-name: floatProgress;
+    }
+
+    .float-medal {
+      right: 11%;
+      top: 37%;
+      animation-name: floatMedal;
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      width: 34%;
+      height: 18px;
+      border-radius: 999px;
+      background: #10141b;
+      transform: translateX(-50%);
+      z-index: 4;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 28px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.8), transparent 26%),
+        var(--cream);
+    }
+
+    .statusbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      padding: 17px 20px 6px;
+      color: rgba(25, 24, 45, 0.74);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .screen-scene {
+      position: absolute;
+      inset: 0;
+      padding: 44px 18px 74px;
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+
+    .home-scene {
+      animation: quoteScene var(--film-duration) linear infinite;
+    }
+
+    .learn-scene {
+      animation: learnScene var(--film-duration) linear infinite;
+    }
+
+    .memory-scene {
+      animation: memoryScene var(--film-duration) linear infinite;
+    }
+
+    .badge-scene {
+      animation: badgeScene var(--film-duration) linear infinite;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .greeting span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .greeting strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .avatar {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 17px;
+      color: #0d6d57;
+      font-weight: 900;
+      background: linear-gradient(150deg, #baf0de, #86d9ba);
+    }
+
+    .avatar svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .quote-card {
+      position: relative;
+      min-height: 260px;
+      overflow: hidden;
+      border-radius: 24px;
+      color: white;
+      background: #5f6969;
+      box-shadow: 0 24px 44px rgba(40, 48, 54, 0.22);
+    }
+
+    .quote-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(20, 25, 30, 0.54), rgba(20, 25, 30, 0.2)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(13, 19, 24, 0.58));
+      z-index: 1;
+    }
+
+    .paper-illustration {
+      position: absolute;
+      right: -26px;
+      bottom: -16px;
+      width: 185px;
+      height: 190px;
+      opacity: 0.86;
+      transform: rotate(-7deg);
+    }
+
+    .book {
+      position: absolute;
+      width: 110px;
+      height: 26px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #30394a, #1a2230);
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    .book:nth-child(1) {
+      right: 22px;
+      bottom: 92px;
+      background: linear-gradient(180deg, #26334b, #111827);
+    }
+
+    .book:nth-child(2) {
+      right: 9px;
+      bottom: 68px;
+      width: 132px;
+      background: linear-gradient(180deg, #ede9df, #cfc5b6);
+    }
+
+    .book:nth-child(3) {
+      right: 34px;
+      bottom: 45px;
+      width: 124px;
+      background: linear-gradient(180deg, #151c29, #0b111c);
+    }
+
+    .book::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 8px;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .quote-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      min-height: 260px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: max-content;
+      min-height: 26px;
+      padding: 0 12px;
+      border-radius: 999px;
+      color: inherit;
+      font-size: 12px;
+      font-weight: 850;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+    }
+
+    .quote-text {
+      margin: 34px 0 10px;
+      max-width: 260px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.08;
+    }
+
+    .quote-cn {
+      margin: 0 0 12px;
+      max-width: 250px;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .quote-author {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .quote-tags {
+      display: flex;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .progress-card {
+      display: grid;
+      grid-template-columns: 66px 1fr 56px;
+      align-items: center;
+      gap: 12px;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 28px rgba(52, 57, 66, 0.08);
+    }
+
+    .ring {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) 0 84%, #e8ebef 84% 100%);
+    }
+
+    .ring::before {
+      content: "84%";
+      position: absolute;
+      inset: 9px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+      background: white;
+    }
+
+    .progress-copy strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .progress-copy span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .streak {
+      text-align: center;
+      color: var(--primary-deep);
+    }
+
+    .streak svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--primary-dark);
+    }
+
+    .streak strong {
+      display: block;
+      margin-top: 2px;
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .learning-page {
+      padding-top: 54px;
+    }
+
+    .book-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .tab.active {
+      color: white;
+      background: var(--primary);
+      box-shadow: 0 8px 16px rgba(79, 181, 142, 0.2);
+    }
+
+    .study-panel {
+      display: grid;
+      grid-template-columns: 54px 1fr 66px;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 13px 30px rgba(52, 57, 66, 0.09);
+    }
+
+    .panel-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 18px;
+      background: #b5edd9;
+    }
+
+    .panel-icon svg {
+      width: 25px;
+      height: 25px;
+      stroke: #17745e;
+    }
+
+    .study-panel strong {
+      display: block;
+      font-size: 17px;
+    }
+
+    .study-panel span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .percent {
+      color: var(--primary-dark);
+      text-align: right;
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .tiny-bar {
+      grid-column: 1 / -1;
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e6e9ee;
+    }
+
+    .tiny-bar i {
+      display: block;
+      width: 28%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--primary);
+      animation: growLearnBar var(--film-duration) linear infinite;
+    }
+
+    .word-card {
+      position: relative;
+      display: grid;
+      min-height: 348px;
+      margin-top: 18px;
+      padding: 22px;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid #dde3ea;
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, #ffffff, #fffdf8);
+      box-shadow: 0 20px 46px rgba(43, 48, 56, 0.11);
+      transform-origin: center;
+      animation: cardSlide var(--film-duration) var(--ease-soft) infinite;
+    }
+
+    .difficulty,
+    .sound-btn {
+      position: absolute;
+      top: 22px;
+      display: grid;
+      min-height: 31px;
+      place-items: center;
+      border-radius: 999px;
+      color: #207960;
+      font-weight: 900;
+      background: #a8e6cf;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .difficulty {
+      left: 22px;
+      min-width: 52px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .sound-btn {
+      right: 22px;
+      width: 46px;
+      height: 46px;
+    }
+
+    .sound-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: #207960;
+    }
+
+    .word-core {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      transform: translateY(14px);
+    }
+
+    .word-core h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 43px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .word-core p {
+      margin: 0;
+      color: #9aa4b3;
+      font-size: 18px;
+    }
+
+    .flip-chip {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border: 1px solid #dde3ea;
+      border-radius: 999px;
+      color: #9aa4b3;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      background: #fafbfc;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .answer-btn {
+      display: flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 900;
+      box-shadow: inset 0 -2px 0 rgba(25, 24, 45, 0.06), 0 11px 20px rgba(64, 70, 80, 0.08);
+    }
+
+    .answer-btn.unknown {
+      color: #57302e;
+      background: linear-gradient(180deg, #e7bebb, var(--rose));
+    }
+
+    .answer-btn.known {
+      color: #143f34;
+      background: linear-gradient(180deg, #88dcb9, var(--primary));
+    }
+
+    .memory-page h2,
+    .badge-page h2 {
+      margin: 8px 0 4px;
+      font-size: 23px;
+      letter-spacing: 0;
+    }
+
+    .memory-page p,
+    .badge-page p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      font-weight: 650;
+    }
+
+    .chart-card {
+      position: relative;
+      min-height: 300px;
+      padding: 18px 12px 14px;
+      overflow: hidden;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 16px 34px rgba(52, 57, 66, 0.1);
+    }
+
+    .chart-grid {
+      position: absolute;
+      inset: 56px 22px 50px 40px;
+      background:
+        linear-gradient(180deg, rgba(26, 26, 46, 0.06) 1px, transparent 1px) 0 0 / 100% 42px,
+        linear-gradient(90deg, rgba(26, 26, 46, 0.055) 1px, transparent 1px) 0 0 / 44px 100%;
+    }
+
+    .chart-card h3 {
+      position: relative;
+      margin: 0 0 4px 8px;
+      font-size: 17px;
+    }
+
+    .chart-card .legend {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+      margin: 0 0 0 8px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 4px;
+      border-radius: 50%;
+      vertical-align: -1px;
+      background: currentColor;
+    }
+
+    .curve-svg {
+      position: absolute;
+      left: 31px;
+      right: 16px;
+      top: 73px;
+      width: calc(100% - 47px);
+      height: 172px;
+      overflow: visible;
+    }
+
+    .curve-svg path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawCurve var(--film-duration) linear infinite;
+    }
+
+    .curve-good {
+      stroke: var(--primary-dark);
+      stroke-width: 5;
+    }
+
+    .curve-raw {
+      stroke: #dd6c42;
+      stroke-width: 4;
+    }
+
+    .memory-node {
+      position: absolute;
+      z-index: 3;
+      width: 11px;
+      height: 11px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: var(--primary-dark);
+      box-shadow: 0 4px 10px rgba(79, 181, 142, 0.28);
+      opacity: 0;
+      transform: scale(0.5);
+      animation: nodePop var(--film-duration) linear infinite;
+    }
+
+    .memory-node:nth-of-type(1) { left: 44px; top: 104px; animation-delay: 0s; }
+    .memory-node:nth-of-type(2) { left: 86px; top: 145px; animation-delay: 0.16s; }
+    .memory-node:nth-of-type(3) { left: 129px; top: 159px; animation-delay: 0.32s; }
+    .memory-node:nth-of-type(4) { left: 174px; top: 165px; animation-delay: 0.48s; }
+    .memory-node:nth-of-type(5) { left: 223px; top: 168px; animation-delay: 0.64s; }
+
+    .schedule-row {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .schedule-pill {
+      display: grid;
+      min-height: 40px;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 900;
+      background: #f3f5f6;
+    }
+
+    .schedule-pill.active {
+      color: white;
+      background: var(--primary-dark);
+      box-shadow: 0 9px 16px rgba(79, 181, 142, 0.22);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      min-height: 96px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 12px 26px rgba(52, 57, 66, 0.09);
+    }
+
+    .stat-card strong {
+      display: block;
+      color: var(--primary-dark);
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .stat-card:nth-child(2) strong {
+      color: #d99023;
+    }
+
+    .stat-card:nth-child(3) strong {
+      color: #25b765;
+    }
+
+    .stat-card:nth-child(4) strong {
+      color: #4887e6;
+    }
+
+    .stat-card span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .badge-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .badge-card {
+      display: grid;
+      min-height: 150px;
+      justify-items: center;
+      align-content: center;
+      gap: 7px;
+      padding: 12px 8px;
+      border: 1px solid rgba(127, 209, 174, 0.28);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(235, 249, 243, 0.8));
+      box-shadow: 0 16px 30px rgba(52, 57, 66, 0.09);
+      transform: translateY(22px);
+      opacity: 0;
+      animation: badgePop var(--film-duration) var(--ease-out) infinite;
+    }
+
+    .badge-card:nth-child(2) {
+      border-color: rgba(133, 167, 210, 0.32);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(236, 244, 255, 0.84));
+      animation-delay: 0.16s;
+    }
+
+    .badge-card:nth-child(3) {
+      border-color: rgba(220, 169, 164, 0.28);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 241, 240, 0.76));
+      animation-delay: 0.32s;
+    }
+
+    .badge-medal {
+      position: relative;
+      display: grid;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--primary-dark);
+      background: radial-gradient(circle, #f7fffc 0 43%, #daf6ea 44% 68%, #f4fffb 69%);
+      box-shadow: inset 0 0 0 1px rgba(79, 181, 142, 0.35), 0 12px 24px rgba(79, 181, 142, 0.15);
+    }
+
+    .badge-card:nth-child(2) .badge-medal {
+      color: #4d83bd;
+      background: radial-gradient(circle, #f7fbff 0 43%, #dbeaff 44% 68%, #f7fbff 69%);
+      box-shadow: inset 0 0 0 1px rgba(77, 131, 189, 0.35), 0 12px 24px rgba(77, 131, 189, 0.13);
+    }
+
+    .badge-card:nth-child(3) .badge-medal {
+      color: #b66c65;
+      background: radial-gradient(circle, #fffafa 0 43%, #ffe1de 44% 68%, #fffafa 69%);
+      box-shadow: inset 0 0 0 1px rgba(182, 108, 101, 0.32), 0 12px 24px rgba(182, 108, 101, 0.12);
+    }
+
+    .badge-medal::after {
+      content: "";
+      position: absolute;
+      bottom: -19px;
+      width: 30px;
+      height: 30px;
+      background: currentColor;
+      clip-path: polygon(0 0, 100% 0, 76% 100%, 50% 72%, 24% 100%);
+      opacity: 0.82;
+      z-index: -1;
+    }
+
+    .badge-medal svg {
+      width: 30px;
+      height: 30px;
+      stroke: currentColor;
+    }
+
+    .badge-card strong {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .badge-card span {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .headline {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 118px;
+      z-index: 14;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .headline-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .headline-line strong {
+      display: block;
+      padding: 9px 15px;
+      border-radius: 999px;
+      color: #174b3e;
+      font-size: 13px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 12px 30px rgba(62, 69, 82, 0.11);
+      backdrop-filter: blur(14px);
+    }
+
+    .headline-line span {
+      display: block;
+      max-width: 310px;
+      color: rgba(25, 24, 45, 0.74);
+      font-size: 13.5px;
+      line-height: 1.5;
+      font-weight: 750;
+    }
+
+    .headline-1 { animation: headlineOne var(--film-duration) linear infinite; }
+    .headline-2 { animation: headlineTwo var(--film-duration) linear infinite; }
+    .headline-3 { animation: headlineThree var(--film-duration) linear infinite; }
+    .headline-4 { animation: headlineFour var(--film-duration) linear infinite; }
+    .headline-5 { animation: headlineFive var(--film-duration) linear infinite; }
+
+    .memory-ribbon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 3;
+      width: 95%;
+      height: 260px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      animation: ribbonScene var(--film-duration) linear infinite;
+    }
+
+    .memory-ribbon svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .memory-ribbon path {
+      fill: none;
+      stroke: rgba(79, 181, 142, 0.28);
+      stroke-width: 3;
+      stroke-dasharray: 8 12;
+      stroke-linecap: round;
+      animation: dashFlow 3.4s linear infinite;
+    }
+
+    .memory-chip {
+      position: absolute;
+      display: grid;
+      min-width: 58px;
+      min-height: 36px;
+      place-items: center;
+      border-radius: 999px;
+      color: #1d705b;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 12px 28px rgba(62, 69, 82, 0.13);
+      backdrop-filter: blur(12px);
+    }
+
+    .memory-chip:nth-child(2) { left: 20px; top: 32px; }
+    .memory-chip:nth-child(3) { right: 8px; top: 104px; color: #9a6625; }
+    .memory-chip:nth-child(4) { left: 76px; bottom: 10px; color: #4878ad; }
+
+    .outro {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 38px;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.98);
+      animation: outroScene var(--film-duration) linear infinite;
+    }
+
+    .outro-card {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+      min-width: 305px;
+      padding: 38px 28px 34px;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 34px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(255, 253, 248, 0.72));
+      box-shadow:
+        0 34px 90px rgba(62, 69, 82, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+    }
+
+    .outro-card::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -54px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      opacity: 0.42;
+      background: radial-gradient(circle, rgba(127, 209, 174, 0.36), transparent 64%);
+      transform: translateX(-50%);
+      z-index: -1;
+    }
+
+    .outro h2 {
+      margin: 0;
+      font-size: 43px;
+      line-height: 0.95;
+      font-weight: 950;
+    }
+
+    .outro p {
+      max-width: 260px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      font-weight: 720;
+    }
+
+    .outro-tagline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 0 13px;
+      border-radius: 999px;
+      color: #1b745d;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(234, 248, 242, 0.9);
+    }
+
+    .film-progress {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 34px;
+      z-index: 35;
+      height: 3px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(26, 26, 46, 0.08);
+    }
+
+    .film-progress i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), #a8e6cf);
+      transform-origin: left center;
+      animation: filmProgress var(--film-duration) linear infinite;
+    }
+
+    .audio-toggle {
+      position: absolute;
+      right: 34px;
+      bottom: 52px;
+      z-index: 45;
+      display: inline-grid;
+      grid-template-columns: 18px auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid rgba(25, 24, 45, 0.08);
+      border-radius: 999px;
+      color: rgba(25, 24, 45, 0.68);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0;
+      background: rgba(255, 253, 248, 0.78);
+      box-shadow: 0 12px 28px rgba(48, 55, 67, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+    }
+
+    .audio-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .audio-toggle[data-audio="on"] {
+      color: #1d715b;
+      background: rgba(234, 248, 242, 0.88);
+    }
+
+    html.timeline-snapshot .audio-toggle {
+      display: none;
+    }
+
+    @keyframes cornerBrand {
+      0%, 10% { opacity: 0; transform: translateY(-10px); }
+      14%, 86% { opacity: 1; transform: translateY(0); }
+      91%, 100% { opacity: 0; transform: translateY(-8px); }
+    }
+
+    @keyframes introExit {
+      0%, 13% { opacity: 1; transform: scale(1); }
+      16%, 100% { opacity: 0; transform: scale(0.94); }
+    }
+
+    @keyframes heroStack {
+      0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+      4%, 11% { opacity: 1; transform: translateY(-4vh) scale(1); }
+      15%, 100% { opacity: 0; transform: translateY(-8vh) scale(0.98); }
+    }
+
+    @keyframes phoneMotion {
+      0%, 10% { opacity: 0; transform: translate(-50%, -35%) scale(0.58) rotate(0deg); }
+      16%, 30% { opacity: 1; transform: translate(-50%, -45%) scale(0.74) rotate(0deg); }
+      34%, 51% { opacity: 1; transform: translate(-50%, -49%) scale(0.86) rotate(-0.6deg); }
+      55%, 72% { opacity: 1; transform: translate(-50%, -45%) scale(0.79) rotate(0.5deg); }
+      75%, 88% { opacity: 1; transform: translate(-50%, -47%) scale(0.82) rotate(0deg); }
+      93%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.66) rotate(0deg); }
+    }
+
+    @keyframes quoteScene {
+      0%, 12% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      16%, 31% { opacity: 1; transform: translateY(0) scale(1); }
+      35%, 100% { opacity: 0; transform: translateY(-22px) scale(1.015); }
+    }
+
+    @keyframes learnScene {
+      0%, 31% { opacity: 0; transform: translateX(22px) scale(0.985); }
+      36%, 52% { opacity: 1; transform: translateX(0) scale(1); }
+      56%, 100% { opacity: 0; transform: translateX(-24px) scale(1.015); }
+    }
+
+    @keyframes memoryScene {
+      0%, 51% { opacity: 0; transform: translateY(18px) scale(0.98); }
+      56%, 72% { opacity: 1; transform: translateY(0) scale(1); }
+      76%, 100% { opacity: 0; transform: translateY(-20px) scale(1.01); }
+    }
+
+    @keyframes badgeScene {
+      0%, 71% { opacity: 0; transform: translateY(18px) scale(0.98); }
+      76%, 87% { opacity: 1; transform: translateY(0) scale(1); }
+      91%, 100% { opacity: 0; transform: translateY(-20px) scale(1.02); }
+    }
+
+    @keyframes headlineOne {
+      0%, 16% { opacity: 0; transform: translateY(16px); }
+      19%, 29% { opacity: 1; transform: translateY(0); }
+      33%, 100% { opacity: 0; transform: translateY(-14px); }
+    }
+
+    @keyframes headlineTwo {
+      0%, 35% { opacity: 0; transform: translateY(16px); }
+      38%, 49% { opacity: 1; transform: translateY(0); }
+      53%, 100% { opacity: 0; transform: translateY(-14px); }
+    }
+
+    @keyframes headlineThree {
+      0%, 55% { opacity: 0; transform: translateY(16px); }
+      58%, 69% { opacity: 1; transform: translateY(0); }
+      74%, 100% { opacity: 0; transform: translateY(-14px); }
+    }
+
+    @keyframes headlineFour {
+      0%, 74% { opacity: 0; transform: translateY(16px); }
+      78%, 86% { opacity: 1; transform: translateY(0); }
+      90%, 100% { opacity: 0; transform: translateY(-14px); }
+    }
+
+    @keyframes headlineFive {
+      0%, 88% { opacity: 0; transform: translateY(16px); }
+      92%, 99% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+
+    @keyframes growLearnBar {
+      0%, 34% { width: 17%; }
+      48%, 100% { width: 42%; }
+    }
+
+    @keyframes cardSlide {
+      0%, 38% { transform: translateX(0) rotate(0deg); }
+      42% { transform: translateX(-10px) rotate(-0.8deg); }
+      46% { transform: translateX(11px) rotate(0.8deg); }
+      50%, 100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    @keyframes drawCurve {
+      0%, 57% { stroke-dashoffset: 420; }
+      69%, 100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes nodePop {
+      0%, 58% { opacity: 0; transform: scale(0.5); }
+      63%, 72% { opacity: 1; transform: scale(1); }
+      77%, 100% { opacity: 0; transform: scale(0.82); }
+    }
+
+    @keyframes badgePop {
+      0%, 75% { opacity: 0; transform: translateY(22px) scale(0.92); }
+      80%, 88% { opacity: 1; transform: translateY(0) scale(1); }
+      92%, 100% { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    }
+
+    @keyframes ribbonScene {
+      0%, 50% { opacity: 0; transform: translate(-50%, -48%) scale(0.94); }
+      57%, 72% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      78%, 100% { opacity: 0; transform: translate(-50%, -53%) scale(1.04); }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -80; }
+    }
+
+    @keyframes ambientSweep {
+      0%, 12% { opacity: 0; transform: rotate(-16deg) translateX(-18%); }
+      18%, 32% { opacity: 1; transform: rotate(-16deg) translateX(4%); }
+      43%, 52% { opacity: 0.64; transform: rotate(-16deg) translateX(20%); }
+      62%, 78% { opacity: 0.72; transform: rotate(-16deg) translateX(34%); }
+      90%, 100% { opacity: 0; transform: rotate(-16deg) translateX(52%); }
+    }
+
+    @keyframes ambientDot {
+      0%, 13% { opacity: 0; transform: translateY(10px) scale(0.7); }
+      20%, 31% { opacity: 1; transform: translateY(0) scale(1); }
+      38%, 52% { opacity: 0.36; transform: translateY(-14px) scale(0.8); }
+      58%, 72% { opacity: 0.9; transform: translateY(0) scale(1); }
+      82%, 100% { opacity: 0; transform: translateY(-20px) scale(0.6); }
+    }
+
+    @keyframes floatTrail {
+      0%, 51% { opacity: 0; transform: translate(-50%, -48%) scale(0.92); }
+      57%, 72% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      80%, 100% { opacity: 0; transform: translate(-50%, -53%) scale(1.05); }
+    }
+
+    @keyframes floatQuote {
+      0%, 14% { opacity: 0; transform: translate(32px, 24px) scale(0.82) rotate(-8deg); }
+      20%, 29% { opacity: 1; transform: translate(0, 0) scale(1) rotate(-4deg); }
+      34%, 100% { opacity: 0; transform: translate(-28px, -20px) scale(0.9) rotate(-10deg); }
+    }
+
+    @keyframes floatRetain {
+      0%, 34% { opacity: 0; transform: translate(-18px, 22px) scale(0.78); }
+      40%, 50% { opacity: 1; transform: translate(0, 0) scale(1); }
+      55%, 100% { opacity: 0; transform: translate(26px, -22px) scale(0.86); }
+    }
+
+    @keyframes floatLate {
+      0%, 17% { opacity: 0; transform: translate(28px, 18px) scale(0.72); }
+      22%, 30% { opacity: 1; transform: translate(0, 0) scale(1); }
+      35%, 100% { opacity: 0; transform: translate(-22px, -24px) scale(0.84); }
+    }
+
+    @keyframes floatReview {
+      0%, 55% { opacity: 0; transform: translate(-30px, 20px) scale(0.78); }
+      61%, 72% { opacity: 1; transform: translate(0, 0) scale(1); }
+      78%, 100% { opacity: 0; transform: translate(24px, -20px) scale(0.86); }
+    }
+
+    @keyframes floatProgress {
+      0%, 16% { opacity: 0; transform: translate(26px, 34px) scale(0.76) rotate(-6deg); }
+      22%, 30% { opacity: 1; transform: translate(0, 0) scale(1) rotate(-3deg); }
+      35%, 100% { opacity: 0; transform: translate(-20px, -28px) scale(0.86) rotate(-8deg); }
+    }
+
+    @keyframes floatMedal {
+      0%, 73% { opacity: 0; transform: translate(-24px, 28px) scale(0.6) rotate(-10deg); }
+      80%, 88% { opacity: 1; transform: translate(0, 0) scale(1) rotate(5deg); }
+      93%, 100% { opacity: 0; transform: translate(22px, -22px) scale(0.82) rotate(12deg); }
+    }
+
+    @keyframes outroScene {
+      0%, 88% { opacity: 0; transform: scale(0.98); }
+      92%, 99% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.01); }
+    }
+
+    @keyframes filmProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    html.timeline-snapshot *,
+    html.timeline-snapshot *::before,
+    html.timeline-snapshot *::after {
+      animation-delay: calc(var(--snapshot-time) * -1) !important;
+      animation-play-state: paused !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="film" aria-label="WordPal 产品动画短片">
+    <div class="ambient" aria-hidden="true">
+      <span class="ambient-dot"></span>
+      <span class="ambient-dot"></span>
+      <span class="ambient-dot"></span>
+    </div>
+
+    <div class="brand-corner" aria-hidden="true">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 5.5h10a2 2 0 0 1 2 2v11l-7-3-7 3v-11a2 2 0 0 1 2-2Z" />
+          <path d="M9 9h6M9 12h5" />
+        </svg>
+      </div>
+      <div class="brand-name">WordPal</div>
+    </div>
+
+    <section class="hero-intro" aria-hidden="true">
+      <div class="hero-stack">
+        <div class="hero-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 5.5h10a2 2 0 0 1 2 2v11l-7-3-7 3v-11a2 2 0 0 1 2-2Z" />
+            <path d="M9 9h6M9 12h5" />
+          </svg>
+        </div>
+        <h1 class="hero-title">WordPal</h1>
+        <p class="hero-subtitle">让背单词从任务，变成一段有节奏的每日练习。</p>
+      </div>
+    </section>
+
+    <div class="kinetic-layer" aria-hidden="true">
+      <div class="float-trail">
+        <svg viewBox="0 0 520 360" aria-hidden="true">
+          <path d="M38 248 C132 112, 219 98, 272 170 S406 286, 486 105" />
+          <path d="M92 88 C154 162, 214 187, 288 138 S385 75, 454 174" />
+        </svg>
+      </div>
+      <div class="float-card float-quote">
+        <strong>never</strong>
+        <span>每日一句里的关键词</span>
+      </div>
+      <span class="float-word float-retain">retain</span>
+      <span class="float-word float-late">late</span>
+      <span class="float-word float-review">7 天后复习</span>
+      <div class="float-metric float-progress">
+        <div>
+          <strong>84%</strong>
+          <span>今日进度</span>
+        </div>
+      </div>
+      <div class="float-badge float-medal">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m12 3 5 6-5 10L7 9l5-6Z" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="memory-ribbon" aria-hidden="true">
+      <svg viewBox="0 0 420 260" role="img">
+        <path d="M20 190 C82 62, 158 74, 205 138 S318 224, 398 78" />
+      </svg>
+      <span class="memory-chip">day 1</span>
+      <span class="memory-chip">review</span>
+      <span class="memory-chip">retain</span>
+    </div>
+
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span>5G  100%</span>
+        </div>
+
+        <section class="screen-scene home-scene">
+          <div class="top-meta">
+            <div class="greeting">
+              <span>Welcome back</span>
+              <strong>Today</strong>
+            </div>
+            <div class="avatar">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5.5h10a2 2 0 0 1 2 2v11l-7-3-7 3v-11a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M9 9h6M9 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <article class="quote-card">
+            <div class="paper-illustration">
+              <div class="book"></div>
+              <div class="book"></div>
+              <div class="book"></div>
+            </div>
+            <div class="quote-content">
+              <div>
+                <span class="pill">每日一句</span>
+                <p class="quote-text">It is never too late to be what you might have been.</p>
+                <p class="quote-cn">成为你本可以成为的人，永远不算太晚。</p>
+              </div>
+              <div>
+                <p class="quote-author">George Eliot</p>
+                <div class="quote-tags">
+                  <span class="pill">never</span>
+                  <span class="pill">late</span>
+                  <span class="pill">become</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="progress-card">
+            <div class="ring"></div>
+            <div class="progress-copy">
+              <strong>25/30</strong>
+              <span>今日进度</span>
+            </div>
+            <div class="streak">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3c.4 3.2 4.5 4.4 4.5 8a4.5 4.5 0 0 1-9 0C7.5 7.4 11.6 6.2 12 3Z" stroke-width="2"/>
+                <path d="M12 10c1 1.1 1.8 1.8 1.8 3a1.8 1.8 0 1 1-3.6 0c0-1.2.8-1.9 1.8-3Z" stroke-width="2"/>
+              </svg>
+              <strong>7</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="screen-scene learn-scene learning-page">
+          <div class="book-tabs">
+            <span class="tab active">CET4 高频</span>
+            <span class="tab">考研核心</span>
+            <span class="tab">IELTS</span>
+          </div>
+
+          <article class="study-panel">
+            <div class="panel-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="4" width="6" height="6" rx="1.5" stroke-width="2"/>
+                <rect x="14" y="4" width="6" height="6" rx="1.5" stroke-width="2"/>
+                <rect x="4" y="14" width="6" height="6" rx="1.5" stroke-width="2"/>
+                <rect x="14" y="14" width="6" height="6" rx="1.5" stroke-width="2"/>
+              </svg>
+            </div>
+            <div>
+              <strong>学习进度</strong>
+              <span>2/12 单词</span>
+            </div>
+            <div class="percent">17%</div>
+            <div class="tiny-bar"><i></i></div>
+          </article>
+
+          <article class="word-card">
+            <span class="difficulty">B2</span>
+            <span class="sound-btn">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 10v4h4l5 4V6L8 10H4Z" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M16 9c1 1 1.4 2 1.4 3s-.4 2-1.4 3" stroke-width="2" stroke-linecap="round"/>
+                <path d="M18.5 6.5A7.6 7.6 0 0 1 21 12a7.6 7.6 0 0 1-2.5 5.5" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div class="word-core">
+              <h2>retain</h2>
+              <p>/rɪˈteɪn/</p>
+              <span class="flip-chip">TAP TO FLIP</span>
+            </div>
+          </article>
+
+          <div class="action-row">
+            <div class="answer-btn unknown">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              不认识
+            </div>
+            <div class="answer-btn known">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              认识
+            </div>
+          </div>
+        </section>
+
+        <section class="screen-scene memory-scene memory-page">
+          <h2>记忆曲线</h2>
+          <p>把单词分散到更合适的复习节点里，让记忆逐步稳定。</p>
+
+          <article class="chart-card">
+            <h3>遗忘与复习节奏</h3>
+            <div class="legend">
+              <span style="color:#dd6c42"><i></i>自然遗忘</span>
+              <span style="color:#4fb58e"><i></i>间隔复习</span>
+            </div>
+            <div class="chart-grid"></div>
+            <svg class="curve-svg" viewBox="0 0 280 172">
+              <path class="curve-raw" d="M6 6 C30 66, 48 116, 76 134 S168 162, 270 166" />
+              <path class="curve-good" d="M6 6 C28 78, 42 100, 76 112 S150 122, 270 128" />
+            </svg>
+            <span class="memory-node"></span>
+            <span class="memory-node"></span>
+            <span class="memory-node"></span>
+            <span class="memory-node"></span>
+            <span class="memory-node"></span>
+            <div class="schedule-row">
+              <span class="schedule-pill active">今天</span>
+              <span class="schedule-pill">2 天后</span>
+              <span class="schedule-pill">7 天后</span>
+              <span class="schedule-pill">30 天</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="screen-scene badge-scene badge-page">
+          <h2>学习概览</h2>
+          <p>每一次学习、复习和打卡，都会留下可见的进步。</p>
+
+          <div class="stat-grid">
+            <article class="stat-card">
+              <strong>357</strong>
+              <span>已掌握单词</span>
+            </article>
+            <article class="stat-card">
+              <strong>26</strong>
+              <span>学习总时长(h)</span>
+            </article>
+            <article class="stat-card">
+              <strong>7</strong>
+              <span>连续学习(天)</span>
+            </article>
+            <article class="stat-card">
+              <strong>87%</strong>
+              <span>正确率</span>
+            </article>
+          </div>
+
+          <div class="badge-row">
+            <article class="badge-card">
+              <div class="badge-medal">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="m12 3 5 6-5 10L7 9l5-6Z" stroke-width="1.9" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <strong>连续 7 天</strong>
+              <span>稳定打卡一周</span>
+            </article>
+            <article class="badge-card">
+              <div class="badge-medal">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M7 4h10v16H7V4Z" stroke-width="1.9"/>
+                  <path d="M10 8h7M10 12h7M10 16h7" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <strong>掌握 100 词</strong>
+              <span>跨过第一个台阶</span>
+            </article>
+            <article class="badge-card">
+              <div class="badge-medal">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M17 8a6 6 0 1 0 1 6" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="m14 13 3 3 4-6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <strong>首次复习</strong>
+              <span>进入记忆循环</span>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="headline" aria-hidden="true">
+      <div class="headline-line headline-1">
+        <strong>每日一句成为入口</strong>
+        <span>先被一句话吸引，再自然进入今天的学习。</span>
+      </div>
+      <div class="headline-line headline-2">
+        <strong>看见、听见、判断</strong>
+        <span>单词卡片用轻量交互完成一次记忆判断。</span>
+      </div>
+      <div class="headline-line headline-3">
+        <strong>按遗忘规律复习</strong>
+        <span>复习节点沿着曲线展开，学习不再只靠感觉。</span>
+      </div>
+      <div class="headline-line headline-4">
+        <strong>进步变得可见</strong>
+        <span>数据增长、徽章点亮，把长期练习变成反馈。</span>
+      </div>
+      <div class="headline-line headline-5">
+        <strong>WordPal</strong>
+        <span>一个精致、流畅、可运行的移动端背词作品。</span>
+      </div>
+    </section>
+
+    <section class="outro" aria-hidden="true">
+      <div class="outro-card">
+        <div class="hero-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 5.5h10a2 2 0 0 1 2 2v11l-7-3-7 3v-11a2 2 0 0 1 2-2Z" />
+            <path d="M9 9h6M9 12h5" />
+          </svg>
+        </div>
+        <h2>WordPal</h2>
+        <span class="outro-tagline">Learn. Review. Retain.</span>
+        <p>让记忆有节奏，让每天的进步被看见。</p>
+      </div>
+    </section>
+
+    <div class="film-progress" aria-hidden="true"><i></i></div>
+    <button class="audio-toggle" type="button" data-audio="off" aria-pressed="false" aria-label="Toggle sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 10v4h4l5 4V6l-5 4H4Z" />
+        <path class="audio-wave" d="M16 9c1 1 1.4 2 1.4 3s-.4 2-1.4 3" />
+      </svg>
+      <span>Sound</span>
+    </button>
+    <audio class="music-track" src="assets/audio/steady-ascent.mp3" preload="auto" loop></audio>
+  </main>
+  <script>
+    const snapshotTime = new URLSearchParams(location.search).get("t");
+    if (snapshotTime !== null) {
+      const time = Math.max(0, Number(snapshotTime) || 0);
+      document.documentElement.style.setProperty("--snapshot-time", `${time}s`);
+      document.documentElement.classList.add("timeline-snapshot");
+    }
+
+    const filmDuration = 20;
+    const filmStartedAt = performance.now();
+    const soundTimeline = [
+      { at: 0.55, type: "softBloom", level: 0.18, duration: 1.25, label: "logo breath" },
+      { at: 2.75, type: "softLift", level: 0.18, duration: 0.92, label: "phone entrance" },
+      { at: 3.45, type: "cardGlow", level: 0.16, duration: 0.82, label: "quote card unfold" },
+      { at: 7.15, type: "softLift", level: 0.15, duration: 0.72, label: "learning card transition" },
+      { at: 11.45, type: "curveRise", level: 0.12, duration: 1.2, label: "memory curve rise" },
+      { at: 15.25, type: "softBloom", level: 0.13, duration: 0.95, label: "achievement glow" },
+      { at: 18.25, type: "softResolve", level: 0.17, duration: 1.45, label: "brand resolve" }
+    ];
+
+    const audioButton = document.querySelector(".audio-toggle");
+    const musicTrack = document.querySelector(".music-track");
+    const musicVolume = 0.27;
+    const sfxGain = 1.75;
+    let audioContext = null;
+    let audioEnabled = false;
+    let audioTimer = null;
+    let lastFilmTime = 0;
+
+    const filmTime = () => ((performance.now() - filmStartedAt) / 1000) % filmDuration;
+    const eventBetween = (eventAt, previous, current) => (
+      previous <= current
+        ? eventAt > previous && eventAt <= current
+        : eventAt > previous || eventAt <= current
+    );
+
+    function createNoiseBuffer(context, seconds = 1) {
+      const buffer = context.createBuffer(1, context.sampleRate * seconds, context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function envelope(gainNode, time, level, attack, release, hold = 0) {
+      const gain = gainNode.gain;
+      gain.cancelScheduledValues(time);
+      gain.setValueAtTime(0.0001, time);
+      gain.exponentialRampToValueAtTime(Math.max(level, 0.0001), time + attack);
+      gain.setValueAtTime(Math.max(level, 0.0001), time + attack + hold);
+      gain.exponentialRampToValueAtTime(0.0001, time + attack + hold + release);
+    }
+
+    function playTone(frequency, start, duration, level, type = "sine", filterFrequency = 1400) {
+      const oscillator = audioContext.createOscillator();
+      const filter = audioContext.createBiquadFilter();
+      const gain = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(filterFrequency, start);
+      filter.Q.setValueAtTime(0.48, start);
+      envelope(gain, start, level * sfxGain, Math.min(0.12, duration * 0.35), Math.max(0.24, duration * 0.66), duration * 0.08);
+      oscillator.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.1);
+    }
+
+    function playNoise(start, duration, level, filterFrequency, filterType = "lowpass", q = 0.7) {
+      const source = audioContext.createBufferSource();
+      const filter = audioContext.createBiquadFilter();
+      const gain = audioContext.createGain();
+      source.buffer = createNoiseBuffer(audioContext, duration + 0.08);
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(filterFrequency, start);
+      filter.Q.setValueAtTime(q, start);
+      envelope(gain, start, level * sfxGain, Math.min(0.08, duration * 0.3), Math.max(0.22, duration * 0.8));
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioContext.destination);
+      source.start(start);
+      source.stop(start + duration + 0.1);
+    }
+
+    function playSoundCue(cue) {
+      const now = audioContext.currentTime + 0.02;
+      if (cue.type === "softBloom") {
+        [261.63, 329.63, 392].forEach((note, index) => {
+          playTone(note, now + index * 0.04, cue.duration, cue.level * (0.2 - index * 0.025), "sine", 1050);
+        });
+        playNoise(now, cue.duration * 0.72, cue.level * 0.035, 900, "lowpass", 0.45);
+      }
+      if (cue.type === "softLift") {
+        [196, 261.63, 329.63].forEach((note, index) => {
+          playTone(note, now + index * 0.065, cue.duration * 0.82, cue.level * (0.24 - index * 0.032), "sine", 880);
+        });
+      }
+      if (cue.type === "cardGlow") {
+        [293.66, 349.23].forEach((note, index) => {
+          playTone(note, now + index * 0.09, cue.duration, cue.level * (0.25 - index * 0.035), "sine", 840);
+        });
+      }
+      if (cue.type === "curveRise") {
+        const oscillator = audioContext.createOscillator();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(246.94, now);
+        oscillator.frequency.exponentialRampToValueAtTime(523.25, now + cue.duration);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1100, now);
+        filter.Q.setValueAtTime(0.4, now);
+        envelope(gain, now, cue.level * 0.36 * sfxGain, 0.18, 0.46, cue.duration * 0.42);
+        oscillator.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + cue.duration + 0.1);
+      }
+      if (cue.type === "softResolve") {
+        [261.63, 329.63, 392, 523.25].forEach((note, index) => {
+          playTone(note, now + index * 0.035, cue.duration, cue.level * 0.16, "sine", 1150);
+        });
+        playNoise(now + 0.1, cue.duration * 0.46, cue.level * 0.026, 760, "lowpass", 0.42);
+      }
+    }
+
+    function tickAudio() {
+      if (!audioEnabled) return;
+      const current = filmTime();
+      soundTimeline.forEach((cue) => {
+        if (eventBetween(cue.at, lastFilmTime, current)) {
+          playSoundCue(cue);
+        }
+      });
+      lastFilmTime = current;
+      audioTimer = requestAnimationFrame(tickAudio);
+    }
+
+    function stopAudio() {
+      audioEnabled = false;
+      cancelAnimationFrame(audioTimer);
+      if (musicTrack) {
+        musicTrack.pause();
+      }
+      audioButton.dataset.audio = "off";
+      audioButton.setAttribute("aria-pressed", "false");
+    }
+
+    async function startMusicTrack() {
+      if (!musicTrack) return;
+      musicTrack.volume = musicVolume;
+      musicTrack.currentTime = 0;
+      await musicTrack.play();
+    }
+
+    async function startAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      try {
+        await startMusicTrack();
+      } catch (error) {
+        audioButton.setAttribute("aria-label", "Click to enable sound");
+        return;
+      }
+      if (!AudioContextClass) {
+        audioButton.setAttribute("aria-label", "Music is playing");
+        audioEnabled = true;
+        audioButton.dataset.audio = "on";
+        audioButton.setAttribute("aria-pressed", "true");
+        return;
+      }
+      audioContext = audioContext || new AudioContextClass();
+      if (audioContext.state === "suspended") {
+        await audioContext.resume();
+      }
+      audioEnabled = true;
+      lastFilmTime = filmTime();
+      audioButton.dataset.audio = "on";
+      audioButton.setAttribute("aria-pressed", "true");
+      tickAudio();
+    }
+
+    audioButton?.addEventListener("click", () => {
+      if (document.documentElement.classList.contains("timeline-snapshot")) return;
+      if (audioEnabled) {
+        stopAudio();
+      } else {
+        startAudio().catch(() => stopAudio());
+      }
+    });
+  </script>
+</body>
+</html>
